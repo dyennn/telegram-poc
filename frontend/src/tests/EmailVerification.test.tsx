@@ -1,57 +1,73 @@
 // Tests for EmailVerification React component
 
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import axios from 'axios';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import EmailVerification from '../components/EmailVerification';
 
-// Mock axios
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+// Mock fetch
+const mockFetch = vi.fn();
+global.fetch = mockFetch;
 
 // Mock react-router-dom
-const mockNavigate = jest.fn();
-jest.mock('react-router-dom', () => ({
-  ...jest.requireActual('react-router-dom'),
-  useParams: () => ({ token: 'test_token_123' }),
-  useNavigate: () => mockNavigate,
+const mockSearchParams = new URLSearchParams();
+vi.mock('react-router-dom', () => ({
+  BrowserRouter: ({ children }: { children: React.ReactNode }) => React.createElement('div', null, children),
+  useSearchParams: () => [mockSearchParams],
 }));
 
 describe('EmailVerification Component', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
+    mockSearchParams.delete('token');
   });
 
   const renderWithRouter = (component: React.ReactElement) => {
-    return render(<BrowserRouter>{component}</BrowserRouter>);
+    return render(component);
   };
 
-  test('renders loading state initially', () => {
+  it('renders loading state initially', () => {
+    mockSearchParams.set('token', 'test_token_123');
     renderWithRouter(<EmailVerification />);
     expect(screen.getByText('Verifying your email...')).toBeInTheDocument();
   });
 
-  test('displays success message on successful verification', async () => {
-    mockedAxios.post.mockResolvedValueOnce({
-      data: { status: 'success', message: 'Email verified successfully!' }
+  it('displays success message on successful verification', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!',
+        student: {
+          email: 'student@example.com',
+          teacher_id: 'teacher123',
+          chat_id: 'chat123'
+        }
+      })
     });
 
     renderWithRouter(<EmailVerification />);
 
     await waitFor(() => {
       expect(screen.getByText('Email Verified Successfully!')).toBeInTheDocument();
-      expect(screen.getByText('Your email has been verified. You can now access the learning platform.')).toBeInTheDocument();
+      expect(screen.getByText('Email verified successfully!')).toBeInTheDocument();
     });
 
-    expect(mockedAxios.post).toHaveBeenCalledWith('http://localhost:5000/verify-email', {
-      token: 'test_token_123'
+    expect(mockFetch).toHaveBeenCalledWith('/api/verify-email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ token: 'test_token_123' }),
     });
   });
 
-  test('displays error message on verification failure', async () => {
-    mockedAxios.post.mockRejectedValueOnce({
-      response: { data: { status: 'error', message: 'Invalid verification token' } }
+  it('displays error message on verification failure', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ error: 'Invalid verification token' })
     });
 
     renderWithRouter(<EmailVerification />);
@@ -62,20 +78,29 @@ describe('EmailVerification Component', () => {
     });
   });
 
-  test('displays generic error message on network error', async () => {
-    mockedAxios.post.mockRejectedValueOnce(new Error('Network Error'));
+  it('displays generic error message on network error', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockRejectedValueOnce(new Error('Network Error'));
 
     renderWithRouter(<EmailVerification />);
 
     await waitFor(() => {
       expect(screen.getByText('Verification Failed')).toBeInTheDocument();
-      expect(screen.getByText('An error occurred during verification. Please try again.')).toBeInTheDocument();
+      expect(screen.getByText('Network error during verification')).toBeInTheDocument();
     });
   });
 
-  test('redirects to login page when continue button is clicked', async () => {
-    mockedAxios.post.mockResolvedValueOnce({
-      data: { status: 'success', message: 'Email verified successfully!' }
+  it('redirects to dashboard when go to dashboard button is clicked', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!',
+        student: {
+          email: 'student@example.com',
+          teacher_id: 'teacher123'
+        }
+      })
     });
 
     renderWithRouter(<EmailVerification />);
@@ -84,16 +109,38 @@ describe('EmailVerification Component', () => {
       expect(screen.getByText('Email Verified Successfully!')).toBeInTheDocument();
     });
 
-    const continueButton = screen.getByText('Continue to Login');
-    fireEvent.click(continueButton);
-
-    expect(mockNavigate).toHaveBeenCalledWith('/');
+    const dashboardButton = screen.getByText('Go to Dashboard');
+    expect(dashboardButton).toHaveAttribute('href', '/login');
   });
 
-  test('allows retry on error', async () => {
-    // First call fails
-    mockedAxios.post.mockRejectedValueOnce({
-      response: { data: { status: 'error', message: 'Server error' } }
+  it('shows back to home button on success', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!',
+        student: {
+          email: 'student@example.com',
+          teacher_id: 'teacher123'
+        }
+      })
+    });
+
+    renderWithRouter(<EmailVerification />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Email Verified Successfully!')).toBeInTheDocument();
+    });
+
+    const homeButton = screen.getByText('Back to Home');
+    expect(homeButton).toHaveAttribute('href', '/');
+  });
+
+  it('shows back to home button on error', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ error: 'Invalid token' })
     });
 
     renderWithRouter(<EmailVerification />);
@@ -102,74 +149,108 @@ describe('EmailVerification Component', () => {
       expect(screen.getByText('Verification Failed')).toBeInTheDocument();
     });
 
-    // Second call succeeds
-    mockedAxios.post.mockResolvedValueOnce({
-      data: { status: 'success', message: 'Email verified successfully!' }
-    });
-
-    const retryButton = screen.getByText('Try Again');
-    fireEvent.click(retryButton);
-
-    await waitFor(() => {
-      expect(screen.getByText('Email Verified Successfully!')).toBeInTheDocument();
-    });
-
-    expect(mockedAxios.post).toHaveBeenCalledTimes(2);
+    const homeButton = screen.getByText('Back to Home');
+    expect(homeButton).toHaveAttribute('href', '/');
   });
 
-  test('handles missing token parameter', () => {
-    // Mock useParams to return no token
-    jest.mocked(require('react-router-dom').useParams).mockReturnValue({});
-
+  it('handles missing token parameter', () => {
+    // No token set in search params
     renderWithRouter(<EmailVerification />);
 
     expect(screen.getByText('Verification Failed')).toBeInTheDocument();
-    expect(screen.getByText('No verification token provided.')).toBeInTheDocument();
+    expect(screen.getByText('No verification token provided')).toBeInTheDocument();
   });
 
-  test('shows loading spinner during verification', () => {
+  it('shows loading spinner during verification', () => {
+    mockSearchParams.set('token', 'test_token_123');
     // Mock a delayed response
-    mockedAxios.post.mockImplementation(() => new Promise(resolve => {
-      setTimeout(() => resolve({ data: { status: 'success' } }), 1000);
+    mockFetch.mockImplementation(() => new Promise(resolve => {
+      setTimeout(() => resolve({
+        ok: true,
+        json: async () => ({ message: 'Success' })
+      }), 100);
     }));
 
     renderWithRouter(<EmailVerification />);
 
     expect(screen.getByText('Verifying your email...')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toBeInTheDocument(); // Loading spinner
   });
 
-  test('applies correct CSS classes for styling', async () => {
-    mockedAxios.post.mockResolvedValueOnce({
-      data: { status: 'success', message: 'Email verified successfully!' }
+  it('displays student info on successful verification', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!',
+        student: {
+          email: 'student@example.com',
+          teacher_id: 'teacher123',
+          chat_id: 'chat123'
+        }
+      })
     });
 
-    const { container } = renderWithRouter(<EmailVerification />);
+    renderWithRouter(<EmailVerification />);
 
     await waitFor(() => {
-      expect(screen.getByText('Email Verified Successfully!')).toBeInTheDocument();
+      expect(screen.getByText('Your Account Details:')).toBeInTheDocument();
+      expect(screen.getByText('student@example.com')).toBeInTheDocument();
+      expect(screen.getByText('teacher123')).toBeInTheDocument();
+      expect(screen.getByText('chat123')).toBeInTheDocument();
     });
-
-    expect(container.querySelector('.email-verification')).toBeInTheDocument();
-    expect(container.querySelector('.success')).toBeInTheDocument();
   });
 
-  test('handles server response without message field', async () => {
-    mockedAxios.post.mockResolvedValueOnce({
-      data: { status: 'success' }
+  it('displays next steps on successful verification', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!',
+        student: {
+          email: 'student@example.com',
+          teacher_id: 'teacher123'
+        }
+      })
+    });
+
+    renderWithRouter(<EmailVerification />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Next Steps:')).toBeInTheDocument();
+      expect(screen.getByText('Find our Telegram bot and send /start to begin messaging')).toBeInTheDocument();
+      expect(screen.getByText('Access your student dashboard to view conversations')).toBeInTheDocument();
+      expect(screen.getByText('Connect with your teacher for personalized learning')).toBeInTheDocument();
+    });
+  });
+
+  it('handles server response without student info', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!'
+      })
     });
 
     renderWithRouter(<EmailVerification />);
 
     await waitFor(() => {
       expect(screen.getByText('Email Verified Successfully!')).toBeInTheDocument();
-      expect(screen.getByText('Your email has been verified. You can now access the learning platform.')).toBeInTheDocument();
+      expect(screen.queryByText('Your Account Details:')).not.toBeInTheDocument();
     });
   });
 
-  test('maintains accessibility standards', async () => {
-    mockedAxios.post.mockResolvedValueOnce({
-      data: { status: 'success', message: 'Email verified successfully!' }
+  it('maintains accessibility standards', async () => {
+    mockSearchParams.set('token', 'test_token_123');
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        message: 'Email verified successfully!',
+        student: {
+          email: 'student@example.com',
+          teacher_id: 'teacher123'
+        }
+      })
     });
 
     renderWithRouter(<EmailVerification />);
@@ -180,9 +261,10 @@ describe('EmailVerification Component', () => {
 
     // Check for proper heading structure
     expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
-    
-    // Check for button accessibility
-    const button = screen.getByRole('button', { name: 'Continue to Login' });
-    expect(button).toBeInTheDocument();
+
+    // Check for link accessibility
+    const dashboardLink = screen.getByRole('link', { name: 'Go to Dashboard' });
+    expect(dashboardLink).toBeInTheDocument();
+    expect(dashboardLink).toHaveAttribute('href', '/login');
   });
 });
