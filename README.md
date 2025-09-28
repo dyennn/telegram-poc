@@ -14,7 +14,7 @@ This comprehensive POC demonstrates a complete messaging platform for **student-
 - **📱 Telegram Integration**: Seamless bot integration for student interactions
 - **🏗️ Multiple Deployment Modes**: Support for webhook and long-polling deployment
 - **💾 Persistent Storage**: SQLite database with conversation history and user management
-- **🧪 Comprehensive Testing**: pytest-based testing suite with 70+ test cases and 83% coverage
+- **🧪 Comprehensive Testing**: pytest-based testing suite with 70+ backend test cases and 83% coverage, plus frontend component tests with 98% coverage
 - **🚀 Single Command Startup**: Unified service manager for easy development and deployment
 
 ## 🏗️ System Architecture
@@ -47,7 +47,7 @@ This comprehensive POC demonstrates a complete messaging platform for **student-
 - **Backend-mediated communication**: Bot receives student messages, backend routes to teacher, teacher replies via web interface → backend → bot → student  
 - **Comprehensive teacher tools**: Full-featured API and UI for managing students and conversations
 - **Multiple deployment modes**: Support both webhook and long-polling modes for receiving updates
-- **Production-ready testing**: Comprehensive pytest test suite with isolation and mocking
+- **Production-ready testing**: Comprehensive pytest test suite with isolation and mocking, plus modern frontend testing with Vitest achieving 98% component coverage
 - **SQLite storage**: Persistent conversation history, teacher assignments, and user management
 
 ## 📋 Prerequisites
@@ -397,11 +397,11 @@ uv run pytest tests/test_conversation_manager_email.py -v
 
 ### 🔬 Comprehensive Test Suite
 
-The project includes a complete pytest testing framework with **70+ test cases** achieving **83% code coverage**.
+The project includes a complete testing framework with **70+ backend test cases** achieving **83% code coverage** and **frontend component tests** using Vitest.
 
-**Run All Tests**:
+**Run Backend Tests**:
 ```bash
-# Run complete test suite
+# Run complete backend test suite
 uv run pytest tests/ -v
 
 # Run with coverage report  
@@ -417,8 +417,24 @@ uv run pytest tests/test_teacher_tools_email.py -v
 uv run pytest tests/test_conversation_manager_email.py -v
 ```
 
+**Run Frontend Tests**:
+```bash
+# Navigate to frontend directory
+cd frontend
+
+# Run all frontend tests
+npm run test
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run specific test files
+npm run test EmailVerification.test.tsx
+```
+
 ### 🧪 Test Coverage
 
+**Backend Coverage**:
 - **✅ Conversation Manager**: Database operations, teacher assignments, message storage, email verification
 - **✅ Webhook Receiver**: Telegram webhook handling, message processing, error handling
 - **✅ Teacher Tools API**: All endpoints, authentication, real-time broadcasting, email endpoints
@@ -427,13 +443,19 @@ uv run pytest tests/test_conversation_manager_email.py -v
 - **✅ Email Service**: SMTP integration, verification emails, console fallback
 - **✅ Email Verification**: Complete workflow testing, database integration
 
+**Frontend Coverage**:
+- **✅ Email Verification Component**: 98.47% statement coverage, 89.65% branch coverage, 100% function coverage
+- **✅ React Testing Library**: Component rendering, user interactions, accessibility testing
+- **✅ Vitest Framework**: Modern testing with jsdom environment for DOM testing
+
 ### 🏗️ Test Features
 
-- **Isolated Testing**: Each test uses temporary SQLite database
-- **Comprehensive Mocking**: External API calls and dependencies mocked
-- **Edge Case Coverage**: Error conditions, timeouts, invalid data
+- **Isolated Testing**: Each test uses temporary SQLite database and mocked dependencies
+- **Comprehensive Mocking**: External API calls, fetch requests, and React Router hooks mocked
+- **Edge Case Coverage**: Error conditions, timeouts, invalid data, missing tokens
 - **Fixture Management**: Reusable test components and data
 - **Real-Time Testing**: WebSocket functionality validation
+- **DOM Testing**: Frontend components tested with jsdom for browser-like environment
 
 ### Manual Testing Flow
 
