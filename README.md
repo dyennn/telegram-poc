@@ -36,7 +36,7 @@ This comprehensive POC demonstrates a complete messaging platform for **student-
                        │ SQLite Database │
                        │ (Conversations) │
                        └─────────────────┘
-```
+``` 
 
 ## 🎯 Goals
 
@@ -161,9 +161,10 @@ curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/setWebhook" \
 **Web Interface Access**:
 1. Open http://localhost:5173 in your browser
 2. Use demo login credentials:
-   - **Teacher**: Username: `teacher1` / Password: `password`
-   - **Student**: Username: `student1` / Password: `password`  
-   - **Admin**: Username: `admin` / Password: `admin`
+   - **Teacher**: Username: `teacher1` / Password: `demo`
+   - **Student**: Username: `student1` / Password: `demo`  
+   - **Admin**: Username: `admin` / Password: `demo`
+   - **Email Students**: Use verified email address / Password: `demo`
 
 **Telegram Bot Testing**:
 1. **Student interaction**: Find your bot in Telegram and send `/start`
@@ -208,6 +209,7 @@ The platform includes a comprehensive email verification system that allows teac
 - **💾 Database Integration**: Email verification data stored in SQLite database
 - **🛡️ Security**: Tokens are not exposed in API responses for security
 - **📊 Teacher Management**: Teachers can view and manage email-based students
+- **🔑 Login Access**: Verified students can login using their email address and password "demo"
 
 ### 🔧 Configuration
 
