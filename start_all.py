@@ -79,9 +79,11 @@ class ServiceManager:
         """Start the frontend development server."""
         print("  🌐 Starting frontend development server (port 5173)...")
         frontend_dir = self.project_root / "frontend"
-        frontend_process = subprocess.Popen([
-            "npm", "run", "dev"
-        ], cwd=frontend_dir)
+        frontend_process = subprocess.Popen(
+            "npm run dev",
+            cwd=frontend_dir,
+            shell=True
+        )
         self.processes.append(("Frontend Dev Server", frontend_process))
         
         time.sleep(2)

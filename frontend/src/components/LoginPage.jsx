@@ -31,18 +31,20 @@ const LoginPage = ({ onLogin }) => {
     setError('')
 
     try {
-      // For POC, use demo authentication
-      const users = demoUsers[formData.role] || []
-      const user = users.find(u => 
-        u.username === formData.username && u.password === formData.password
-      )
+      // Use the login API
+      const response = await axios.post('/api/login', {
+        username: formData.username,
+        password: formData.password,
+        role: formData.role
+      })
 
-      if (user) {
+      if (response.data.authenticated) {
         const userData = {
-          id: user.username,
-          name: user.name,
+          id: response.data.id,
+          name: response.data.name,
           role: formData.role,
-          chat_id: user.chat_id || null
+          chat_id: response.data.chat_id || null,
+          email_verified: response.data.email_verified || false
         }
         
         // Store in localStorage for persistence
@@ -50,10 +52,14 @@ const LoginPage = ({ onLogin }) => {
         
         onLogin(userData)
       } else {
-        setError('Invalid credentials. Use demo accounts listed below.')
+        setError('Invalid credentials. Please check your username and password.')
       }
     } catch (err) {
-      setError('Login failed. Please try again.')
+      if (err.response && err.response.status === 401) {
+        setError('Invalid credentials. Please check your username and password.')
+      } else {
+        setError('Login failed. Please try again.')
+      }
     }
 
     setLoading(false)
@@ -132,7 +138,8 @@ const LoginPage = ({ onLogin }) => {
           <div style={{ fontSize: '0.9rem', color: '#666', lineHeight: '1.5' }}>
             <strong>Teachers:</strong> teacher1/demo, teacher2/demo<br/>
             <strong>Students:</strong> student1/demo, student2/demo<br/>
-            <strong>Admin:</strong> admin/demo
+            <strong>Admin:</strong> admin/demo<br/>
+            <strong>Email Students:</strong> Use verified email address with password "demo"
           </div>
         </div>
       </div>

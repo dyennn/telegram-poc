@@ -68,8 +68,8 @@ const StudentDashboard = ({ user, onLogout }) => {
       // Add to local messages immediately for better UX
       setMessages(prev => [...prev, messageData])
 
-      // Send to backend (simulating Telegram webhook)
-      await axios.post('/api/webhook', {
+      // Send to backend webhook receiver (proxied)
+      await axios.post('/webhook', {
         message: {
           message_id: Date.now(),
           from: {
@@ -203,25 +203,7 @@ const StudentDashboard = ({ user, onLogout }) => {
       </div>
 
       {/* Info Panel */}
-      <div style={{
-        position: 'fixed',
-        bottom: '20px',
-        right: '20px',
-        background: 'white',
-        padding: '1rem',
-        borderRadius: '8px',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-        maxWidth: '300px',
-        fontSize: '0.9rem'
-      }}>
-        <strong>💡 For Learning Platform Integration:</strong>
-        <ul style={{ margin: '0.5rem 0', paddingLeft: '1.2rem' }}>
-          <li>Messages sync with course content</li>
-          <li>Teacher notifications in real-time</li>
-          <li>Assignment-specific discussions</li>
-          <li>Integrated with student progress</li>
-        </ul>
-      </div>
+
     </div>
   )
 }

@@ -19,6 +19,7 @@ def root():
         "service": "Teacher Tools API",
         "version": "1.0.0",
         "endpoints": {
+            "login": "POST /login",
             "list_students": "GET /teacher/<teacher_id>/students",
             "get_messages": "GET /teacher/<teacher_id>/messages/<chat_id>",
             "send_reply": "POST /teacher/<teacher_id>/reply",
@@ -34,6 +35,80 @@ def root():
 def health():
     """Health check endpoint."""
     return jsonify({"status": "ok", "service": "teacher-tools"}), 200
+
+@teacher_app.route("/login", methods=["POST"])
+def login():
+    """
+    Authenticate a user (teacher, student, or admin).
+    
+    Expected JSON body:
+        {
+            "username": "username_or_email",
+            "password": "password",
+            "role": "teacher|student|admin"
+        }
+        
+    Returns:
+        JSON: User information if authentication successful
+    """
+    try:
+        body = request.get_json()
+        
+        if not body:
+            return jsonify({"error": "JSON body required"}), 400
+        
+        username = body.get("username")
+        password = body.get("password")
+        role = body.get("role", "student")
+        
+        if not username or not password:
+            return jsonify({"error": "Username and password are required"}), 400
+        
+        # Demo users for POC
+        demo_users = {
+            "teacher": [
+                {"username": "teacher1", "password": "demo", "name": "Alice Johnson"},
+                {"username": "teacher2", "password": "demo", "name": "Bob Smith"}
+            ],
+            "student": [
+                {"username": "student1", "password": "demo", "name": "Charlie Brown", "chat_id": "5757551007"},
+                {"username": "student2", "password": "demo", "name": "Diana Wilson", "chat_id": "987654321"}
+            ],
+            "admin": [
+                {"username": "admin", "password": "demo", "name": "System Admin"}
+            ]
+        }
+        
+        # Check demo users first
+        if role in demo_users:
+            user = next((u for u in demo_users[role] if u["username"] == username and u["password"] == password), None)
+            if user:
+                return jsonify({
+                    "id": user["username"],
+                    "name": user["name"],
+                    "role": role,
+                    "chat_id": user.get("chat_id"),
+                    "authenticated": True
+                }), 200
+        
+        # For students, also check verified email students
+        if role == "student" and password == "demo":
+            # Check if username is a verified email
+            student_info = conv.get_student_by_email(username)
+            if student_info and student_info["verified"]:
+                return jsonify({
+                    "id": student_info["email"],
+                    "name": student_info["email"].split("@")[0],  # Use email prefix as name
+                    "role": "student",
+                    "chat_id": student_info.get("chat_id"),
+                    "email_verified": True,
+                    "authenticated": True
+                }), 200
+        
+        return jsonify({"error": "Invalid credentials"}), 401
+        
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 @teacher_app.route("/teacher/<teacher_id>/students", methods=["GET"])
 def list_students(teacher_id):

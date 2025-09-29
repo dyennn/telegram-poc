@@ -1,0 +1,556 @@
+{
+	"info": {
+		"_postman_id": "telegram-poc-api-collection",
+		"name": "Telegram POC - Student-Teacher API",
+		"description": "Comprehensive API collection for the Telegram POC Student-Teacher messaging platform. Includes all endpoints for Teacher Tools API (port 5100) and Webhook Receiver (port 5000).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "telegram-poc"
+	},
+	"item": [
+		{
+			"name": "Teacher Tools API (Port 5100)",
+			"item": [
+				{
+					"name": "Authentication",
+					"item": [
+						{
+							"name": "Login - Teacher",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"teacher1\",\n    \"password\": \"demo\",\n    \"role\": \"teacher\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/login",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"login"
+									]
+								},
+								"description": "Authenticate a teacher with demo credentials"
+							}
+						},
+						{
+							"name": "Login - Student (Demo)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"student1\",\n    \"password\": \"demo\",\n    \"role\": \"student\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/login",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"login"
+									]
+								},
+								"description": "Authenticate a demo student"
+							}
+						},
+						{
+							"name": "Login - Email Student",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"student@example.com\",\n    \"password\": \"demo\",\n    \"role\": \"student\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/login",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"login"
+									]
+								},
+								"description": "Authenticate a verified email student"
+							}
+						},
+						{
+							"name": "Login - Admin",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"admin\",\n    \"password\": \"demo\",\n    \"role\": \"admin\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/login",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"login"
+									]
+								},
+								"description": "Authenticate as admin"
+							}
+						}
+					],
+					"description": "Authentication endpoints for teachers, students, and admin users"
+				},
+				{
+					"name": "Student Management",
+					"item": [
+						{
+							"name": "List Teacher Students",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{teacher_api_url}}/teacher/{{teacher_id}}/students",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"teacher",
+										"{{teacher_id}}",
+										"students"
+									]
+								},
+								"description": "Get all students assigned to a specific teacher"
+							}
+						},
+						{
+							"name": "Add Student by Email",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"student@example.com\",\n    \"teacher_name\": \"Mr. Johnson\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/teacher/{{teacher_id}}/add-student",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"teacher",
+										"{{teacher_id}}",
+										"add-student"
+									]
+								},
+								"description": "Add a student by email address with verification"
+							}
+						},
+						{
+							"name": "Assign Student to Teacher",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"chat_id\": \"5757551007\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/teacher/{{teacher_id}}/assign",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"teacher",
+										"{{teacher_id}}",
+										"assign"
+									]
+								},
+								"description": "Assign a student (by chat_id) to a teacher"
+							}
+						},
+						{
+							"name": "Get Email Students",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{teacher_api_url}}/teacher/{{teacher_id}}/email-students",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"teacher",
+										"{{teacher_id}}",
+										"email-students"
+									]
+								},
+								"description": "Get all email-based students for a teacher"
+							}
+						},
+						{
+							"name": "Get All Students (Admin)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{teacher_api_url}}/students",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"students"
+									]
+								},
+								"description": "Get all students in the system (admin endpoint)"
+							}
+						}
+					],
+					"description": "Student management endpoints for teachers and admins"
+				},
+				{
+					"name": "Messaging",
+					"item": [
+						{
+							"name": "Get Student Messages",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{teacher_api_url}}/teacher/{{teacher_id}}/messages/{{chat_id}}",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"teacher",
+										"{{teacher_id}}",
+										"messages",
+										"{{chat_id}}"
+									]
+								},
+								"description": "Get all messages for a specific student conversation"
+							}
+						},
+						{
+							"name": "Send Teacher Reply",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"chat_id\": \"5757551007\",\n    \"text\": \"Hello! This is a reply from your teacher.\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/teacher/{{teacher_id}}/reply",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"teacher",
+										"{{teacher_id}}",
+										"reply"
+									]
+								},
+								"description": "Send a reply from teacher to student via Telegram"
+							}
+						},
+						{
+							"name": "Broadcast Message (Internal)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"chat_id\": \"5757551007\",\n    \"message\": {\n        \"sender\": \"student\",\n        \"text\": \"Test message for WebSocket broadcast\",\n        \"ts\": 1735564800\n    }\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/broadcast_message",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"broadcast_message"
+									]
+								},
+								"description": "Internal endpoint for broadcasting WebSocket messages"
+							}
+						}
+					],
+					"description": "Messaging endpoints for teacher-student communication"
+				},
+				{
+					"name": "Email Verification",
+					"item": [
+						{
+							"name": "Verify Student Email",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"token\": \"verification_token_here\",\n    \"chat_id\": \"optional_telegram_chat_id\"\n}"
+								},
+								"url": {
+									"raw": "{{teacher_api_url}}/verify-email",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"verify-email"
+									]
+								},
+								"description": "Verify a student's email using verification token"
+							}
+						}
+					],
+					"description": "Email verification endpoints"
+				},
+				{
+					"name": "System",
+					"item": [
+						{
+							"name": "API Documentation Root",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{teacher_api_url}}/",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										""
+									]
+								},
+								"description": "Get API documentation and available endpoints"
+							}
+						},
+						{
+							"name": "Health Check",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{teacher_api_url}}/health",
+									"host": [
+										"{{teacher_api_url}}"
+									],
+									"path": [
+										"health"
+									]
+								},
+								"description": "Health check endpoint for monitoring"
+							}
+						}
+					],
+					"description": "System and monitoring endpoints"
+				}
+			],
+			"description": "Teacher Tools API endpoints running on port 5100. Includes authentication, student management, messaging, and email verification."
+		},
+		{
+			"name": "Webhook Receiver (Port 5000)",
+			"item": [
+				{
+					"name": "Telegram Webhook",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": {\n        \"message_id\": 123,\n        \"from\": {\n            \"id\": 5757551007,\n            \"first_name\": \"Charlie\",\n            \"username\": \"student1\"\n        },\n        \"chat\": {\n            \"id\": 5757551007,\n            \"type\": \"private\"\n        },\n        \"date\": 1735564800,\n        \"text\": \"Hello teacher! This is a test message from a student.\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{webhook_url}}/webhook",
+							"host": [
+								"{{webhook_url}}"
+							],
+							"path": [
+								"webhook"
+							]
+						},
+						"description": "Simulate incoming Telegram webhook update from a student"
+					}
+				},
+				{
+					"name": "Telegram Webhook - Start Command",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"message\": {\n        \"message_id\": 124,\n        \"from\": {\n            \"id\": 5757551007,\n            \"first_name\": \"Charlie\",\n            \"username\": \"student1\"\n        },\n        \"chat\": {\n            \"id\": 5757551007,\n            \"type\": \"private\"\n        },\n        \"date\": 1735564800,\n        \"text\": \"/start\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{webhook_url}}/webhook",
+							"host": [
+								"{{webhook_url}}"
+							],
+							"path": [
+								"webhook"
+							]
+						},
+						"description": "Simulate /start command from new student"
+					}
+				},
+				{
+					"name": "Telegram Webhook - Edited Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"edited_message\": {\n        \"message_id\": 123,\n        \"from\": {\n            \"id\": 5757551007,\n            \"first_name\": \"Charlie\",\n            \"username\": \"student1\"\n        },\n        \"chat\": {\n            \"id\": 5757551007,\n            \"type\": \"private\"\n        },\n        \"date\": 1735564800,\n        \"edit_date\": 1735564860,\n        \"text\": \"Hello teacher! This is an edited message.\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{webhook_url}}/webhook",
+							"host": [
+								"{{webhook_url}}"
+							],
+							"path": [
+								"webhook"
+							]
+						},
+						"description": "Simulate edited message from student (ignored in POC)"
+					}
+				},
+				{
+					"name": "Webhook Root",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{webhook_url}}/",
+							"host": [
+								"{{webhook_url}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Get webhook service information and available endpoints"
+					}
+				},
+				{
+					"name": "Webhook Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{webhook_url}}/health",
+							"host": [
+								"{{webhook_url}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Health check endpoint for webhook receiver"
+					}
+				}
+			],
+			"description": "Webhook Receiver endpoints running on port 5000. Handles incoming Telegram updates and processes student messages."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "teacher_api_url",
+			"value": "http://localhost:5100",
+			"description": "Teacher Tools API base URL"
+		},
+		{
+			"key": "webhook_url",
+			"value": "http://localhost:5000",
+			"description": "Webhook Receiver base URL"
+		},
+		{
+			"key": "teacher_id",
+			"value": "teacher1",
+			"description": "Demo teacher ID for testing"
+		},
+		{
+			"key": "chat_id",
+			"value": "5757551007",
+			"description": "Demo student chat ID for testing"
+		}
+	]
+}
